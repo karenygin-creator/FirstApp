@@ -74,7 +74,7 @@ fun StartScreen(){
     )
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        bottomBar = {BottomMenu(selected = 1)}
+        bottomBar = {BottomMenu(selected = 2)}
     ) {innerPadding->
         Column(
             modifier = Modifier
