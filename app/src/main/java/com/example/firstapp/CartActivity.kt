@@ -133,6 +133,7 @@ fun StartScreen(){
 }
 @Composable
 fun Card(product: Product) {
+    val quantity= ShopStorage.getQuantity(product.id)
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp)
@@ -198,13 +199,22 @@ fun Card(product: Product) {
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     TextButton(
-                        onClick = {}
+                        enabled = quantity>1,
+                        onClick = {
+                            ShopStorage.decrease(product.id)
+                        }
                     ) {
                         Text("-", fontSize = 27.sp)
                     }
-                    Text("1")
+                    Text(
+                        text = quantity.toString(),
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold
+                    )
                     TextButton(
-                        onClick = {}
+                        onClick = {
+                            ShopStorage.increase(product.id)
+                        }
                     ) {
                         Text("+", fontSize = 20.sp)
                     }
