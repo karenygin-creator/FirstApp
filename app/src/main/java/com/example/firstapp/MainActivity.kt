@@ -182,7 +182,11 @@ fun ProductCard(product: Product){
                 val intent= Intent(
                     context, ProductActivity::class.java
                 )
+            intent.putExtra("id",product.id)
             intent.putExtra("name",product.name)
+            intent.putExtra("description",product.description)
+            intent.putExtra("price",product.price)
+            intent.putExtra("image",product.image)
             context.startActivity(intent)
         }
     ) {

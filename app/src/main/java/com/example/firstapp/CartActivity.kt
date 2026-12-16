@@ -68,10 +68,7 @@ fun GreetingPreview4() {
 }
 @Composable
 fun StartScreen(){
-    val favorites=listOf(
-        Product(1,"Наушники","Беспроводные",4000,R.drawable.hedphones),
-        Product(2,"Наушники1","Беспроводные",5000,R.drawable.hedphones)
-    )
+    val favorites= ShopStorage.cart
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         bottomBar = {BottomMenu(selected = 2)}
