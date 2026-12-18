@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -27,9 +28,19 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -44,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.firstapp.ui.theme.FirstAppTheme
 import kotlinx.coroutines.handleCoroutineException
+import kotlinx.coroutines.launch
 
 class CartActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -69,9 +81,16 @@ fun GreetingPreview4() {
 @Composable
 fun StartScreen(){
     val favorites= ShopStorage.cart
+    val snackbarHostState = remember {
+        SnackbarHostState()
+    }
+    val scope = rememberCoroutineScope()
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        bottomBar = {BottomMenu(selected = 2)}
+        bottomBar = {BottomMenu(selected = 2)},
+        snackbarHost = {
+            SnackbarHost(snackbarHostState)
+        }
     ) {innerPadding->
         Column(
             modifier = Modifier
@@ -94,7 +113,24 @@ fun StartScreen(){
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(favorites, key = {it.id}){product->
-                    Card(product)
+                    Card(product=product,
+                        onDelete = {
+                           val quantity= ShopStorage.getQuantity(product.id)
+                            ShopStorage.removeFromCart(product.id)
+                            scope.launch {
+                                val result= snackbarHostState.showSnackbar(
+                                    message = "Товар удален",
+                                    actionLabel = "Отменить",
+                                    duration = SnackbarDuration.Long
+                                )
+                                if(result== SnackbarResult.ActionPerformed){
+                                    if(ShopStorage.cart.none{it.id==product.id}){
+                                        ShopStorage.addCart(product)
+                                        ShopStorage.quantities[product.id]=quantity
+                                    }
+                                }
+                            }
+                        })
 
                 }
 
@@ -108,7 +144,9 @@ fun StartScreen(){
             ) {
                 Text("ИТОГО:",fontSize = 24.sp, fontWeight = FontWeight.Bold)
                 Text(
-                    text = "${favorites.sumOf { it.price }} руб",
+                    text = "${favorites.sumOf {
+                        it.price * ShopStorage.getQuantity(it.id)
+                    }} руб",
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Bold
 
@@ -132,8 +170,11 @@ fun StartScreen(){
     }
 }
 @Composable
-fun Card(product: Product) {
+fun Card(product: Product,onDelete:()-> Unit) {
     val quantity= ShopStorage.getQuantity(product.id)
+    var showDialog by remember {
+        mutableStateOf(false)
+    }
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp)
@@ -176,10 +217,12 @@ fun Card(product: Product) {
                     )
                 }
 
-                IconButton(onClick = {}) {
+                IconButton(onClick = {
+                    showDialog=true
+                }) {
                     Icon(
                         painter = painterResource(R.drawable.ic_delete),
-                        contentDescription = "Удалить из избранного",
+                        contentDescription = "Удалить из корзины",
                         tint = Color.Red
                     )
                 }
@@ -221,5 +264,42 @@ fun Card(product: Product) {
                 }
             }
         }
+    }
+    if(showDialog){
+        AlertDialog(
+            onDismissRequest = {
+                showDialog=false
+            },
+            title = {
+                Text("Удаление товара")
+            },
+            text = {
+                Text("Вы действительно хотите удалить товар ${product.name}?")
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showDialog=false
+                        onDelete()
+                    }
+                ) {
+                    Text(
+                        text = "Удалить",
+                        color=Color.Red
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        showDialog=false
+                    }
+                ) {
+                    Text(
+                        text = "Отмена"
+                    )
+                }
+            }
+        )
     }
 }

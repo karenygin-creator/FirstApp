@@ -2,6 +2,7 @@ package com.example.firstapp
 
 import android.content.Intent
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -29,6 +30,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.modifier.modifierLocalOf
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -74,6 +76,7 @@ fun GreetingPreview5() {
 }
 @Composable
 fun ProductScreen(product: Product, onBack:()-> Unit){
+    val context= LocalContext.current
     Card(
         modifier = Modifier.fillMaxSize(),
         shape = RoundedCornerShape(16.dp)
@@ -91,7 +94,7 @@ fun ProductScreen(product: Product, onBack:()-> Unit){
                 contentDescription = product.name,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(150.dp)
+                    .height(350.dp)
                     .clip(RoundedCornerShape(12.dp)),
                 contentScale = ContentScale.Crop
             )
@@ -118,6 +121,11 @@ fun ProductScreen(product: Product, onBack:()-> Unit){
             Button(
                 onClick = {
                     ShopStorage.addCart(product)
+                    Toast.makeText(
+                        context,
+                        "Товар добавлен в корзину",
+                        Toast.LENGTH_SHORT
+                    ).show()
                 },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),

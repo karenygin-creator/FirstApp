@@ -120,6 +120,7 @@ fun Greeting(name: String){
 }
 @Composable
 fun MainScreen(){
+    val name=rememberTextFieldState()
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         bottomBar = {
@@ -132,6 +133,12 @@ fun MainScreen(){
                 .padding(innerPadding)
                 .consumeWindowInsets(innerPadding)){
             CatalogScreen()
+            TextField(
+                    state = name,
+                label = {Text("Name")},
+                modifier = Modifier.fillMaxWidth()
+            )
+
         }
     }
 }

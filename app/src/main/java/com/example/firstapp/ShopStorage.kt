@@ -11,6 +11,10 @@ object ShopStorage {
             quantities[product.id]=1
         }
     }
+    fun removeFromCart(id:Int){
+        cart.removeAll{it.id==id}
+        quantities.remove(id)
+    }
     fun getQuantity(id: Int):Int{
         return quantities[id]?:1
     }
